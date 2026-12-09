@@ -31,7 +31,7 @@ from typing import Optional
 logger = logging.getLogger(__name__)
 
 # ── External agentic chatbot API ──────────────────────────────────────────────
-_DEFAULT_CHAT_INTERFACE_URL = "http://217.217.249.121:8000/gbaiapi/chat_Interface"
+_DEFAULT_CHAT_INTERFACE_URL = "http://156.67.105.109:8000/gbaiapi/chat_Interface"
 _API_TIMEOUT        = 30.0    # seconds
 _SESSION_TTL        = 300.0   # 5 minutes — auto-expire idle sessions
 
