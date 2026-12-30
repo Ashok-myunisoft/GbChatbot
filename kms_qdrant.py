@@ -21,8 +21,8 @@ load_dotenv()
 logger = logging.getLogger(__name__)
 
 # ── Configuration ──────────────────────────────────────────────────────────────
-QDRANT_HOST         = os.getenv("QDRANT_HOST", "localhost")
-QDRANT_PORT         = int(os.getenv("QDRANT_PORT", 6333))
+QDRANT_URL          = os.getenv("QDRANT_URL", "http://localhost:6333")
+QDRANT_API_KEY      = os.getenv("QDRANT_API_KEY")
 COLLECTION          = os.getenv("QDRANT_COLLECTION", "kms_extracted_knowledge")
 EMBED_MODEL         = "text-embedding-3-small"
 OPENAI_API_KEY      = os.getenv("OPENAI_API_KEY")
@@ -46,7 +46,7 @@ if not OPENAI_API_KEY:
         "Add it to .env or the environment before starting the application."
     )
 
-logger.info("[kms_qdrant] Connecting to Qdrant at %s:%s", QDRANT_HOST, QDRANT_PORT)
+logger.info("[kms_qdrant] Connecting to Qdrant at %s", QDRANT_URL)
 
 # ── Single OpenAI client (created once at import time) ────────────────────────
 from openai import OpenAI as _OpenAI
@@ -70,7 +70,7 @@ def _get_client(reset: bool = False):
     if reset or _qdrant_client is None:
         from qdrant_client import QdrantClient
         _qdrant_client = QdrantClient(
-            host=QDRANT_HOST, port=QDRANT_PORT, check_compatibility=False
+            url=QDRANT_URL, api_key=QDRANT_API_KEY, check_compatibility=False
         )
     return _qdrant_client
 
