@@ -1,6 +1,7 @@
 # Python virtual environments (VERY IMPORTANT)
 .venv/
 venv/
+venv311/
 
 # Python cache files
 __pycache__/

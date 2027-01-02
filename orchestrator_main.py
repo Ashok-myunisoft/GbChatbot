@@ -33,6 +33,7 @@ import agentic_classifier
 import retry_handler
 import feedback_classifier
 import kms_qdrant
+from department_role import get_department_role
 try:
     from core.semantic_router.routing_orchestrator import get_semantic_router
     SEMANTIC_ROUTER_AVAILABLE = True
@@ -4016,72 +4017,22 @@ async def ai_role_based_chat(message: Message, Login: str = Header(...)):
 
         # Use thread_id as session key -- isolates sessions per device/conversation
         session_info = user_sessions.get(thread_id, {})
-        is_registered = session_info.get("registered", False)
         
         thread = history_manager.get_thread(thread_id)
         
-        # âœ… FIX: Check if current request is role setup or actual question
-        parsed_name, parsed_role = parse_name_and_role(user_input)
-        
-        if parsed_role:
-            # Username comes from login_dto -- no need to ask for name
-            user_role = parsed_role
+        # Role comes from the user's department; roleid mapping is the fallback
+        user_role = await asyncio.to_thread(get_department_role, login_dto) or user_role
 
-            # âœ… FIX: Save role info to thread IMMEDIATELY
-            thread.user_role = user_role
-            thread.user_name = username
-            await asyncio.to_thread(history_manager.save_threads)
+        thread.user_role = user_role
+        thread.user_name = username
+        await asyncio.to_thread(history_manager.save_threads)
 
-            logger.info(f"ðŸŽ­ User set role to: {user_role}, name: {username} in thread {thread_id}")
-
-            confirmation = f"Got it, {username}! You're set as **{user_role}**.\n\nHow can I help you with GoodBooks ERP today?"
-
-            # âœ… FIX: Store this setup message in thread
-            await asyncio.to_thread(
-                history_manager.add_message_to_thread,
-                thread_id, user_input, confirmation, "role_setup"
-            )
-
-            # Update session
-            session_info["registered"] = True
-            session_info["current_role"] = user_role
-            session_info["user_name"] = username
-            session_info["last_thread_id"] = thread_id
-            user_sessions[thread_id] = session_info
-
-            return {
-                "response": confirmation,
-                "bot_type": "role_setup",
-                "thread_id": thread_id,
-                "user_role": user_role,
-                "user_name": username,
-                "sources_used": {
-                    "sources_count": 0,
-                    "sources": []
-                }
-            }
-
-        # âœ… FIX: Check if user is already registered
-        if not is_registered or user_role == "unknown":
-            # Ask only for role -- username already known from login_dto
-            prompt = f"Hello {username}! I'm your GoodBooks ERP assistant.\n\nWhich role best describes you?\n\n**developer** | **implementation** | **marketing** | **client** | **admin** | **system admin** | **manager** | **sales**\n\nJust reply with your role to get started."
-            
-            # Store role request in thread
-            await asyncio.to_thread(
-                history_manager.add_message_to_thread,
-                thread_id, user_input, prompt, "role_prompt"
-            )
-            
-            return {
-                "response": prompt,
-                "bot_type": "role_prompt",
-                "thread_id": thread_id,
-                "user_role": "client",
-                "sources_used": {
-                    "sources_count": 0,
-                    "sources": []
-                }
-            }
+        # Update session
+        session_info["registered"] = True
+        session_info["current_role"] = user_role
+        session_info["user_name"] = username
+        session_info["last_thread_id"] = thread_id
+        user_sessions[thread_id] = session_info
         
         # âœ… FIX: User is registered and has role, process as normal query
         logger.info(f"âœ… User {username} is registered as {user_role}")
@@ -4186,66 +4137,19 @@ async def ai_thread_chat(request: ThreadRequest, Login: str = Header(...)):
         user_role = thread.user_role
         logger.info(f"ðŸŽ­ Using persisted role from thread: {user_role}")
 
-    # âœ… FIX: Check if still waiting for role setup
+    # No saved role on this thread: take it from the user's department
     if not thread.user_role or thread.user_role == "unknown":
-        # Still waiting for role info
-        parsed_name, parsed_role = parse_name_and_role(user_input)
-        
-        if parsed_role:
-            # Username comes from login_dto -- no need to ask for name
-            user_role = parsed_role
+        user_role = await asyncio.to_thread(get_department_role, login_dto) or user_role
 
-            # âœ… FIX: Save to thread
-            thread.user_role = user_role
-            thread.user_name = username
-            await asyncio.to_thread(history_manager.save_threads)
+        thread.user_role = user_role
+        thread.user_name = username
+        await asyncio.to_thread(history_manager.save_threads)
 
-            logger.info(f"ðŸŽ­ User set role to: {user_role}, name: {username} in thread {thread_id}")
-
-            confirmation = f"Got it, {username}! You're set as **{user_role}**.\n\nHow can I help you with GoodBooks ERP today?"
-
-            # Store in thread
-            await asyncio.to_thread(
-                history_manager.add_message_to_thread,
-                thread_id, user_input, confirmation, "role_setup"
-            )
-
-            # Update session
-            session_info["registered"] = True
-            session_info["current_role"] = user_role
-            session_info["user_name"] = username
-            user_sessions[thread_id] = session_info
-
-            return {
-                "response": confirmation,
-                "bot_type": "role_setup",
-                "thread_id": thread_id,
-                "user_role": user_role,
-                "user_name": username,
-                "sources_used": {
-                    "sources_count": 0,
-                    "sources": []
-                }
-            }
-        else:
-            # Still can't parse role, ask again
-            prompt = f"I didn't catch that, {username}. Please reply with just your role:\n\n**developer** | **implementation** | **marketing** | **client** | **admin** | **system admin** | **manager** | **sales**"
-            
-            await asyncio.to_thread(
-                history_manager.add_message_to_thread,
-                thread_id, user_input, prompt, "role_prompt"
-            )
-            
-            return {
-                "response": prompt,
-                "bot_type": "role_prompt",
-                "thread_id": thread_id,
-                "user_role": "client",
-                "sources_used": {
-                    "sources_count": 0,
-                    "sources": []
-                }
-            }
+        # Update session
+        session_info["registered"] = True
+        session_info["current_role"] = user_role
+        session_info["user_name"] = username
+        user_sessions[thread_id] = session_info
     
     # âœ… FIX: User has role, process normally
     try:
