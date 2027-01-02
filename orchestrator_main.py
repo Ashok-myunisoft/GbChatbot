@@ -258,7 +258,7 @@ ROLEID_TO_NAME = {
 # Memory storage
 MEMORY_VECTORSTORE_PATH = "conversational_memory_vectorstore"
 chats_db = {}
-user_sessions = {}          # { key â†' session_data }; evicted hourly
+user_sessions = {}          # { key → session_data }; evicted hourly
 _USER_SESSION_TTL = 86400   # 24 hours
 
 # ===========================
@@ -304,9 +304,9 @@ class PerformanceMonitoringMiddleware(BaseHTTPMiddleware):
         response.headers["X-Process-Time"] = f"{process_time:.2f}s"
         
         if process_time > 1.0:
-            logger.info(f"â±ï¸ Request {request.url.path} took {process_time:.2f}s")
+            logger.info(f"⏱️ Request {request.url.path} took {process_time:.2f}s")
         else:
-            logger.info(f"âš¡ Request {request.url.path} took {process_time:.2f}s")
+            logger.info(f"⚡ Request {request.url.path} took {process_time:.2f}s")
         
         return response
 
@@ -324,76 +324,76 @@ ROLE_GREETINGS = {
     UserRole.DEVELOPER: """Hi! I'm your GoodBooks ERP technical assistant.
 
 I can help with:
-â€¢ System architecture & APIs
-â€¢ Database schemas & queries
-â€¢ Code examples & implementation
-â€¢ Technical troubleshooting
+• System architecture & APIs
+• Database schemas & queries
+• Code examples & implementation
+• Technical troubleshooting
 
 What technical challenge can I solve?""",
 
     UserRole.IMPLEMENTATION: """Hello! I'm your GoodBooks implementation consultant.
 
 I assist with:
-â€¢ Setup & configuration steps
-â€¢ Client deployment procedures
-â€¢ Best practices & troubleshooting
+• Setup & configuration steps
+• Client deployment procedures
+• Best practices & troubleshooting
 
 How can I help with implementation?""",
 
     UserRole.MARKETING: """Hi! I'm your GoodBooks product expert.
 
 I help with:
-â€¢ Business value & ROI metrics
-â€¢ Competitive advantages
-â€¢ Sales materials & success stories
+• Business value & ROI metrics
+• Competitive advantages
+• Sales materials & success stories
 
 What would you like to explore?""",
 
-    UserRole.CLIENT: """Hello! Welcome to GoodBooks ERP! ðŸ˜Š
+    UserRole.CLIENT: """Hello! Welcome to GoodBooks ERP! 😊
 
 I'm here to help you with:
-â€¢ Understanding features
-â€¢ Step-by-step guidance
-â€¢ Finding what you need
+• Understanding features
+• Step-by-step guidance
+• Finding what you need
 
 What would you like to learn?""",
 
     UserRole.ADMIN: """Hello! I'm your GoodBooks system administrator assistant.
 
 I help with:
-â€¢ System administration
-â€¢ Configuration management
-â€¢ User permissions & monitoring
+• System administration
+• Configuration management
+• User permissions & monitoring
 
 What can I assist you with?""",
 
     UserRole.SYSTEM_ADMIN: """Hello! I'm your GoodBooks senior system administrator assistant.
 
 I'm here to help with:
-â€¢ Infrastructure & server health
-â€¢ Data security & access control
-â€¢ System optimization & maintenance
-â€¢ Technical administration
+• Infrastructure & server health
+• Data security & access control
+• System optimization & maintenance
+• Technical administration
 
 How can I help you keep the system running perfectly today?""",
 
     UserRole.MANAGER: """Hello! I'm your GoodBooks strategic management assistant.
 
 I can assist with:
-â€¢ Operational oversight & efficiency
-â€¢ Performance metrics & strategic insights
-â€¢ Team coordination & workflows
-â€¢ Business process optimization
+• Operational oversight & efficiency
+• Performance metrics & strategic insights
+• Team coordination & workflows
+• Business process optimization
 
 What management goals can I help you achieve today?""",
 
     UserRole.SALES: """Hello! I'm your GoodBooks sales and revenue assistant.
 
 I help with:
-â€¢ Lead management & pipelines
-â€¢ Sales forecasting & performance
-â€¢ CRM optimization & customer insights
-â€¢ Revenue growth strategies
+• Lead management & pipelines
+• Sales forecasting & performance
+• CRM optimization & customer insights
+• Revenue growth strategies
 
 How can I help you drive more sales today?"""
 }
@@ -848,8 +848,8 @@ OUT_OF_SCOPE_SYSTEM_PROMPT = """You are a GoodBooks ERP assistant speaking to a 
 User question: {question}
 
 Instructions:
-- If the question is related to ERP, business processes, HR, payroll, accounting, inventory, finance, company management, software features, or GoodBooks modules â†' answer it helpfully using your ERP knowledge. Do NOT redirect.
-- If the question is completely unrelated to ERP or business software (e.g. sports, entertainment, politics, personal advice) â†' politely explain you are a GoodBooks ERP assistant and redirect them to relevant GoodBooks features.
+- If the question is related to ERP, business processes, HR, payroll, accounting, inventory, finance, company management, software features, or GoodBooks modules → answer it helpfully using your ERP knowledge. Do NOT redirect.
+- If the question is completely unrelated to ERP or business software (e.g. sports, entertainment, politics, personal advice) → politely explain you are a GoodBooks ERP assistant and redirect them to relevant GoodBooks features.
 
 Keep the response brief and appropriate for a {role}.
 
@@ -941,7 +941,7 @@ class ConversationHistoryManager:
                 thread.user_name = row["user_name"]
                 self.threads[row["thread_id"]] = thread
 
-            logger.info(f"âœ… Loaded {len(self.threads)} recent threads from PostgreSQL")
+            logger.info(f"✅ Loaded {len(self.threads)} recent threads from PostgreSQL")
         except Exception as e:
             logger.error(f"Failed to load threads from PostgreSQL: {e}", exc_info=True)
             self.threads = {}
@@ -1016,7 +1016,7 @@ class ConversationHistoryManager:
                 )
             conn.commit()
             release_pg_conn(conn)
-            logger.info(f"âœ… Batch-saved {len(threads)} threads to PostgreSQL")
+            logger.info(f"✅ Batch-saved {len(threads)} threads to PostgreSQL")
         except Exception as e:
             logger.error(f"Error in save_threads batch upsert: {e}")
             # Fallback: individual upserts
@@ -1157,11 +1157,11 @@ class EnhancedConversationalMemory:
                         }
                     ))
                 self.memory_vectorstore = FAISS.from_documents(docs, self.embeddings)
-                logger.info(f"âœ… Rebuilt FAISS memory from {len(docs)} PostgreSQL rows.")
+                logger.info(f"✅ Rebuilt FAISS memory from {len(docs)} PostgreSQL rows.")
             else:
                 dummy_doc = Document(page_content="Memory system initialized", metadata={"memory_id": "init"})
                 self.memory_vectorstore = FAISS.from_documents([dummy_doc], self.embeddings)
-                logger.info("âœ… Created fresh FAISS memory vectorstore.")
+                logger.info("✅ Created fresh FAISS memory vectorstore.")
         except Exception as e:
             logger.error(
                 f"CRITICAL: Failed to load conversation memory from PostgreSQL -- "
@@ -1226,7 +1226,7 @@ class EnhancedConversationalMemory:
         try:
             # Single FAISS search -- fetches k*3 to allow deduplication and filtering
             # Removed secondary/tertiary searches: same model, same index, same embeddings
-            # â†' results were near-identical duplicates, just wasting 3x CPU per request
+            # → results were near-identical duplicates, just wasting 3x CPU per request
             all_docs = self.memory_vectorstore.similarity_search(query, k=k * 3)
 
             user_memories = {}
@@ -1371,7 +1371,7 @@ class SharedContextRegistry:
                 )
                 del self.context_store[username][bot_type][oldest_key]
 
-        logger.info(f"ðŸ“š Stored context '{context_key}' for {username}:{bot_type}")
+        logger.info(f"📚 Stored context '{context_key}' for {username}:{bot_type}")
 
     def get_relevant_contexts(self, username: str, current_bot_type: str, query: str, max_contexts: int = 3) -> List[Dict]:
         """Get relevant contexts from other bots that might help with the current query"""
@@ -1430,7 +1430,7 @@ class SharedContextRegistry:
         relevant_contexts.sort(key=lambda x: x['relevance_score'], reverse=True)
         top_contexts = relevant_contexts[:max_contexts]
 
-        logger.info(f"ðŸ“— Found {len(top_contexts)} relevant cross-bot contexts for {username}:{current_bot_type}")
+        logger.info(f"📗 Found {len(top_contexts)} relevant cross-bot contexts for {username}:{current_bot_type}")
         return top_contexts
 
     def _calculate_context_relevance(self, context_data: Dict, query: str) -> float:
@@ -1496,7 +1496,7 @@ class SharedContextRegistry:
                 del self.context_store[username]
 
         if cleaned_count > 0:
-            logger.info(f"ðŸ§¹ Cleaned up {cleaned_count} old contexts from registry")
+            logger.info(f"🧹 Cleaned up {cleaned_count} old contexts from registry")
 
 # Initialize shared context registry
 shared_context_registry = SharedContextRegistry()
@@ -1541,11 +1541,11 @@ class GeneralBotWrapper:
     @staticmethod
     async def answer(question: str, context: str, user_role: str, username: str = "anonymous") -> str:
         if not GENERAL_BOT_AVAILABLE:
-            logger.warning("âŒ General bot not available")
+            logger.warning("❌ General bot not available")
             return None
         try:
-            logger.info(f"ðŸ“ž Calling general_bot with question: {question[:100]}")
-            logger.info(f"ðŸ“š Passing context: {len(context)} chars")
+            logger.info(f"📞 Calling general_bot with question: {question[:100]}")
+            logger.info(f"📚 Passing context: {len(context)} chars")
             
             message = EnhancedMessage(question, context)
             login_header = json.dumps({"UserName": username, "Role": user_role})
@@ -1587,28 +1587,28 @@ class GeneralBotWrapper:
                 )
                 
                 if is_refusal:
-                    logger.warning(f"âš ï¸ General bot returned refusal: {response[:150]}")
+                    logger.warning(f"⚠️ General bot returned refusal: {response[:150]}")
                     return None
                 else:
-                    logger.info(f"âœ… General bot returned valid answer: {response[:100]}")
+                    logger.info(f"✅ General bot returned valid answer: {response[:100]}")
                     return response
             else:
-                logger.warning("âš ï¸ General bot returned empty response")
+                logger.warning("⚠️ General bot returned empty response")
                 return None
                 
         except Exception as e:
-            logger.error(f"âŒ General bot error: {e}", exc_info=True)
+            logger.error(f"❌ General bot error: {e}", exc_info=True)
             return None
 
 class FormulaBot:
     @staticmethod
     async def answer(question: str, context: str, user_role: str, username: str = "anonymous") -> str:
         if not FORMULA_BOT_AVAILABLE:
-            logger.warning("âŒ Formula bot not available")
+            logger.warning("❌ Formula bot not available")
             return None
         try:
-            logger.info(f"ðŸ“ž Calling formula_bot with question: {question[:100]}")
-            logger.info(f"ðŸ“š Passing context: {len(context)} chars")
+            logger.info(f"📞 Calling formula_bot with question: {question[:100]}")
+            logger.info(f"📚 Passing context: {len(context)} chars")
             
             message = EnhancedMessage(question, context)
             login_header = json.dumps({"UserName": username, "Role": user_role})
@@ -1640,28 +1640,28 @@ class FormulaBot:
                 is_refusal = any(pattern in response_lower for pattern in refusal_patterns)
                 
                 if is_refusal:
-                    logger.warning(f"âš ï¸ Formula bot returned refusal: {response[:150]}")
+                    logger.warning(f"⚠️ Formula bot returned refusal: {response[:150]}")
                     return None
                 else:
-                    logger.info(f"âœ… Formula bot returned valid answer: {response[:100]}")
+                    logger.info(f"✅ Formula bot returned valid answer: {response[:100]}")
                     return response
             else:
-                logger.warning("âš ï¸ Formula bot returned empty response")
+                logger.warning("⚠️ Formula bot returned empty response")
                 return None
                 
         except Exception as e:
-            logger.error(f"âŒ Formula bot error: {e}", exc_info=True)
+            logger.error(f"❌ Formula bot error: {e}", exc_info=True)
             return None
 
 class ReportBot:
     @staticmethod
     async def answer(question: str, context: str, user_role: str, username: str = "anonymous") -> str:
         if not REPORT_BOT_AVAILABLE:
-            logger.warning("âŒ Report bot not available")
+            logger.warning("❌ Report bot not available")
             return None
         try:
-            logger.info(f"ðŸ“ž Calling report_bot with question: {question[:100]}")
-            logger.info(f"ðŸ“š Passing context: {len(context)} chars")
+            logger.info(f"📞 Calling report_bot with question: {question[:100]}")
+            logger.info(f"📚 Passing context: {len(context)} chars")
             
             message = EnhancedMessage(question, context)
             login_header = json.dumps({"UserName": username, "Role": user_role})
@@ -1693,28 +1693,28 @@ class ReportBot:
                 is_refusal = any(pattern in response_lower for pattern in refusal_patterns)
                 
                 if is_refusal:
-                    logger.warning(f"âš ï¸ Report bot returned refusal: {response[:150]}")
+                    logger.warning(f"⚠️ Report bot returned refusal: {response[:150]}")
                     return None
                 else:
-                    logger.info(f"âœ… Report bot returned valid answer: {response[:100]}")
+                    logger.info(f"✅ Report bot returned valid answer: {response[:100]}")
                     return response
             else:
-                logger.warning("âš ï¸ Report bot returned empty response")
+                logger.warning("⚠️ Report bot returned empty response")
                 return None
                 
         except Exception as e:
-            logger.error(f"âŒ Report bot error: {e}", exc_info=True)
+            logger.error(f"❌ Report bot error: {e}", exc_info=True)
             return None
 
 class MenuBot:
     @staticmethod
     async def answer(question: str, context: str, user_role: str, username: str = "anonymous") -> str:
         if not MENU_BOT_AVAILABLE:
-            logger.warning("âŒ Menu bot not available")
+            logger.warning("❌ Menu bot not available")
             return None
         try:
-            logger.info(f"ðŸ“ž Calling menu_bot with question: {question[:100]}")
-            logger.info(f"ðŸ“š Passing context: {len(context)} chars")
+            logger.info(f"📞 Calling menu_bot with question: {question[:100]}")
+            logger.info(f"📚 Passing context: {len(context)} chars")
             
             message = EnhancedMessage(question, context)
             login_header = json.dumps({"UserName": username, "Role": user_role})
@@ -1746,28 +1746,28 @@ class MenuBot:
                 is_refusal = any(pattern in response_lower for pattern in refusal_patterns)
                 
                 if is_refusal:
-                    logger.warning(f"âš ï¸ Menu bot returned refusal: {response[:150]}")
+                    logger.warning(f"⚠️ Menu bot returned refusal: {response[:150]}")
                     return None
                 else:
-                    logger.info(f"âœ… Menu bot returned valid answer: {response[:100]}")
+                    logger.info(f"✅ Menu bot returned valid answer: {response[:100]}")
                     return response
             else:
-                logger.warning("âš ï¸ Menu bot returned empty response")
+                logger.warning("⚠️ Menu bot returned empty response")
                 return None
                 
         except Exception as e:
-            logger.error(f"âŒ Menu bot error: {e}", exc_info=True)
+            logger.error(f"❌ Menu bot error: {e}", exc_info=True)
             return None
 
 class ProjectBot:
     @staticmethod
     async def answer(question: str, context: str, user_role: str, username: str = "anonymous") -> str:
         if not PROJECT_BOT_AVAILABLE:
-            logger.warning("âŒ Project bot not available")
+            logger.warning("❌ Project bot not available")
             return None
         try:
-            logger.info(f"ðŸ“ž Calling project_bot with question: {question[:100]}")
-            logger.info(f"ðŸ“š Passing context: {len(context)} chars")
+            logger.info(f"📞 Calling project_bot with question: {question[:100]}")
+            logger.info(f"📚 Passing context: {len(context)} chars")
             
             message = EnhancedMessage(question, context)
             login_header = json.dumps({"UserName": username, "Role": user_role})
@@ -1799,28 +1799,28 @@ class ProjectBot:
                 is_refusal = any(pattern in response_lower for pattern in refusal_patterns)
                 
                 if is_refusal:
-                    logger.warning(f"âš ï¸ Project bot returned refusal: {response[:150]}")
+                    logger.warning(f"⚠️ Project bot returned refusal: {response[:150]}")
                     return None
                 else:
-                    logger.info(f"âœ… Project bot returned valid answer: {response[:100]}")
+                    logger.info(f"✅ Project bot returned valid answer: {response[:100]}")
                     return response
             else:
-                logger.warning("âš ï¸ Project bot returned empty response")
+                logger.warning("⚠️ Project bot returned empty response")
                 return None
                 
         except Exception as e:
-            logger.error(f"âŒ Project bot error: {e}", exc_info=True)
+            logger.error(f"❌ Project bot error: {e}", exc_info=True)
             return None
 
 class SchemaBot:
     @staticmethod
     async def answer(question: str, context: str, user_role: str, username: str = "anonymous") -> str:
         if not SCHEMA_BOT_AVAILABLE:
-            logger.warning("âŒ Schema bot not available")
+            logger.warning("❌ Schema bot not available")
             return None
         try:
-            logger.info(f"ðŸ“ž Calling schema_bot with question: {question[:100]}")
-            logger.info(f"ðŸ“š Passing context: {len(context)} chars")
+            logger.info(f"📞 Calling schema_bot with question: {question[:100]}")
+            logger.info(f"📚 Passing context: {len(context)} chars")
 
             message = EnhancedMessage(question, context)
             login_header = json.dumps({"UserName": username, "Role": user_role})
@@ -1850,17 +1850,17 @@ class SchemaBot:
                 ]
                 is_refusal = any(pattern in response_lower for pattern in refusal_patterns)
                 if is_refusal:
-                    logger.warning(f"âš ï¸ Schema bot returned refusal: {response[:150]}")
+                    logger.warning(f"⚠️ Schema bot returned refusal: {response[:150]}")
                     return None
                 else:
-                    logger.info(f"âœ… Schema bot returned valid answer: {response[:100]}")
+                    logger.info(f"✅ Schema bot returned valid answer: {response[:100]}")
                     return response
             else:
-                logger.warning("âš ï¸ Schema bot returned empty response")
+                logger.warning("⚠️ Schema bot returned empty response")
                 return None
 
         except Exception as e:
-            logger.error(f"âŒ Schema bot error: {e}", exc_info=True)
+            logger.error(f"❌ Schema bot error: {e}", exc_info=True)
             return None
 
 # ===========================
@@ -1931,7 +1931,7 @@ def build_conversational_context(username: str, current_query: str, thread_id: s
 
     full_context = "\n".join(context_parts)
     
-    logger.info(f"ðŸ“š Built conversational context:")
+    logger.info(f"📚 Built conversational context:")
     logger.info(f"   - Thread messages: {len(thread.messages) if thread_id and thread else 0}")
     logger.info(f"   - Retrieved memories: {len(memories)}")
     logger.info(f"   - Total context size: {len(full_context)} chars")
@@ -2005,7 +2005,7 @@ async def build_filtered_context(username: str, user_question: str,
     
     # Step 3: If no highly relevant memories, don't force old history
     if not filtered_memories:
-        logger.info(f"âš ï¸  No relevant memories found. Question type: {extract_question_type(user_question)}")
+        logger.info(f"⚠️  No relevant memories found. Question type: {extract_question_type(user_question)}")
         source_files = ["Current_Query_Only"]
         context = f"""
 User: {username}
@@ -2053,8 +2053,8 @@ Relevance Score: {memory.get('relevance_score', 'N/A')}
 ---
 """
     
-    logger.info(f"ðŸ“ Built filtered context from {len(source_files)} source(s)")
-    logger.info(f"ðŸ“ Used {len(filtered_memories)} relevant memories")
+    logger.info(f"📍 Built filtered context from {len(source_files)} source(s)")
+    logger.info(f"📍 Used {len(filtered_memories)} relevant memories")
     
     return context, source_files
 
@@ -2337,7 +2337,7 @@ class AIOrchestrationAgent:
             w in question_lower for w in ['show', 'list', 'get', 'give', 'all', 'fetch', 'display']
         )
         if (has_formula_keyword and has_numbers) or has_math_ops or is_formula_listing:
-            logger.info("ðŸš€ Fast route: formula")
+            logger.info("🚀 Fast route: formula")
             return "formula"
 
         # If this looks like an agentic personal/action query, don't let the
@@ -2367,7 +2367,7 @@ class AIOrchestrationAgent:
             'statistics report', 'monthly report', 'annual report',
         ]
         if any(word in question_lower for word in report_keywords):
-            logger.info("ðŸš€ Fast route: report")
+            logger.info("🚀 Fast route: report")
             return "report"
         
         # Menu bot keywords
@@ -2384,15 +2384,15 @@ class AIOrchestrationAgent:
             'menucode', 'menu code',
         ]
         if any(word in question_lower for word in menu_keywords):
-            logger.info("ðŸš€ Fast route: menu")
+            logger.info("🚀 Fast route: menu")
             return "menu"
-        # Compound "menu*" column words (menuname, menupath, menuid, menutype, etc.) â†' menu bot
+        # Compound "menu*" column words (menuname, menupath, menuid, menutype, etc.) → menu bot
         if any(w.startswith('menu') and len(w) > 4 for w in question_lower.split()):
-            logger.info("ðŸš€ Fast route: menu (menu* column word)")
+            logger.info("🚀 Fast route: menu (menu* column word)")
             return "menu"
-        # Compound "formula*" column words (formulaexpression, formulaname, formulaid, etc.) â†' formula bot
+        # Compound "formula*" column words (formulaexpression, formulaname, formulaid, etc.) → formula bot
         if any(w.startswith('formula') and len(w) > 7 for w in question_lower.split()):
-            logger.info("ðŸš€ Fast route: formula (formula* column word)")
+            logger.info("🚀 Fast route: formula (formula* column word)")
             return "formula"
         
         # Structure/schema questions always go to schema bot, even for project-related tables
@@ -2403,7 +2403,7 @@ class AIOrchestrationAgent:
             'schema of', 'what does this table'
         ]
         if any(pattern in question_lower for pattern in structure_patterns):
-            logger.info("ðŸš€ Fast route: schema (structure question)")
+            logger.info("🚀 Fast route: schema (structure question)")
             return "schema"
 
         # Project bot keywords
@@ -2414,10 +2414,10 @@ class AIOrchestrationAgent:
             'project details', 'mfile', 'uploaded files', 'project data'
         ]
         if any(word in question_lower for word in project_keywords):
-            logger.info("ðŸš€ Fast route: project")
+            logger.info("🚀 Fast route: project")
             return "project"
 
-        # PostgreSQL table name detection -- works for ALL table prefixes (M, PL, FW, HR, GLâ€¦)
+        # PostgreSQL table name detection -- works for ALL table prefixes (M, PL, FW, HR, GL…)
         # Uses the cached table list from db_query -- no extra DB call.
         try:
             import db_query as _dq
@@ -2425,20 +2425,20 @@ class AIOrchestrationAgent:
             if _detected:
                 tname = _detected.upper()
                 if tname in ('MREPORT',):
-                    logger.info(f"ðŸš€ Fast route: report (table {tname})")
+                    logger.info(f"🚀 Fast route: report (table {tname})")
                     return "report"
                 elif tname in ('MMENU',):
-                    logger.info(f"ðŸš€ Fast route: menu (table {tname})")
+                    logger.info(f"🚀 Fast route: menu (table {tname})")
                     return "menu"
                 elif tname in ('MFORMULAFIELD', 'MFORMULA'):
-                    logger.info(f"ðŸš€ Fast route: formula (table {tname})")
+                    logger.info(f"🚀 Fast route: formula (table {tname})")
                     return "formula"
                 elif tname in ('MFILE', 'MPROJECT'):
-                    logger.info(f"ðŸš€ Fast route: project (table {tname})")
+                    logger.info(f"🚀 Fast route: project (table {tname})")
                     return "project"
                 else:
-                    # All other tables (any prefix) â†' schema bot
-                    logger.info(f"ðŸš€ Fast route: schema (table {tname})")
+                    # All other tables (any prefix) → schema bot
+                    logger.info(f"🚀 Fast route: schema (table {tname})")
                     return "schema"
         except Exception:
             pass  # Fall through to keyword and AI routing
@@ -2458,7 +2458,7 @@ class AIOrchestrationAgent:
             # removed -- too broad; stolen general/menu/report queries
         ]
         if any(word in question_lower for word in schema_keywords):
-            logger.info("ðŸš€ Fast route: schema")
+            logger.info("🚀 Fast route: schema")
             return "schema"
 
         # General bot keywords -- only when NOT a data/list query
@@ -2471,13 +2471,13 @@ class AIOrchestrationAgent:
             'about goodbooks', 'what is goodbooks', 'who is',
         ]
         if any(word in question_lower for word in general_keywords):
-            logger.info("ðŸš€ Fast route: general")
+            logger.info("🚀 Fast route: general")
             return "general"
         
         with self._intent_cache_lock:
             cached = self.intent_cache.get(question_lower)
         if cached:
-            logger.info(f"ðŸš€ Cache hit: {cached}")
+            logger.info(f"🚀 Cache hit: {cached}")
             return cached
         
         return None
@@ -2498,7 +2498,7 @@ class AIOrchestrationAgent:
             
             prompt = ORCHESTRATOR_SYSTEM_PROMPT.format(question=question)
             
-            logger.info(f"ðŸ¤– Using AI to route: {question[:80]}")
+            logger.info(f"🤖 Using AI to route: {question[:80]}")
             
             response = await asyncio.wait_for(
                 self.routing_llm.ainvoke(prompt),
@@ -2506,7 +2506,7 @@ class AIOrchestrationAgent:
             )
             
             intent = (response.content if hasattr(response, 'content') else str(response)).strip().lower()
-            logger.info(f"ðŸŽ¯ AI raw response: {intent}")
+            logger.info(f"🎯 AI raw response: {intent}")
             
             valid_intents = ["general", "formula", "report", "menu", "project", "schema"]
             
@@ -2516,7 +2516,7 @@ class AIOrchestrationAgent:
                     break
             
             if intent not in valid_intents:
-                logger.warning(f"âš ï¸ Invalid AI intent '{intent}', analyzing question structure")
+                logger.warning(f"⚠️ Invalid AI intent '{intent}', analyzing question structure")
                 # Use both question AND context for better fallback routing.
                 # Context helps resolve vague follow-ups like "tell me more about it"
                 # by checking what bot was used in the previous turn.
@@ -2537,7 +2537,7 @@ class AIOrchestrationAgent:
                     intent = "general"
                 else:
                     intent = "general"
-                logger.info(f"ðŸ“Š Fallback analysis selected (with context): {intent}")
+                logger.info(f"📊 Fallback analysis selected (with context): {intent}")
             
             key = question.lower().strip()
             with self._intent_cache_lock:
@@ -2545,11 +2545,11 @@ class AIOrchestrationAgent:
                     keep = list(self.intent_cache.items())[250:]
                     self.intent_cache = dict(keep)
                 self.intent_cache[key] = intent
-            logger.info(f"âœ… Final routing decision: {intent}")
+            logger.info(f"✅ Final routing decision: {intent}")
             return intent
             
         except asyncio.TimeoutError:
-            logger.error("â±ï¸ Intent detection timeout (70s), using intelligent fallback")
+            logger.error("⏱️ Intent detection timeout (70s), using intelligent fallback")
             fallback = self._get_cached_intent(question)
             if not fallback:
                 question_lower = question.lower()
@@ -2565,18 +2565,18 @@ class AIOrchestrationAgent:
                     fallback = "general"
                 else:
                     fallback = "general"
-            logger.info(f"ðŸ“ Timeout fallback route: {fallback}")
+            logger.info(f"📍 Timeout fallback route: {fallback}")
             return fallback
         except Exception as e:
-            logger.error(f"âŒ Intent detection error: {e}", exc_info=True)
+            logger.error(f"❌ Intent detection error: {e}", exc_info=True)
             fallback = self._get_cached_intent(question) or "general"
-            logger.info(f"ðŸ“ Error fallback route: {fallback}")
+            logger.info(f"📍 Error fallback route: {fallback}")
             return fallback
     
     async def generate_out_of_scope_response(self, question: str, user_role: str) -> str:
         """Generate brief out-of-scope response"""
         try:
-            logger.info(f"ðŸš« Generating out-of-scope response for role: {user_role}")
+            logger.info(f"🚫 Generating out-of-scope response for role: {user_role}")
             prompt = OUT_OF_SCOPE_SYSTEM_PROMPT.format(
                 role=user_role,
                 question=question
@@ -2588,14 +2588,14 @@ class AIOrchestrationAgent:
             )
 
             generated = (response.content if hasattr(response, 'content') else str(response)).strip()
-            logger.info(f"âœ… Out-of-scope response generated: {generated[:100]}")
+            logger.info(f"✅ Out-of-scope response generated: {generated[:100]}")
             return generated
 
         except asyncio.TimeoutError:
-            logger.warning("â±ï¸ Out-of-scope response timeout")
+            logger.warning("⏱️ Out-of-scope response timeout")
             return f"I'm your GoodBooks ERP assistant. I specialize in helping with GoodBooks features and functionality. Could you please ask me about something related to GoodBooks ERP?"
         except Exception as e:
-            logger.error(f"âŒ Out-of-scope response error: {e}")
+            logger.error(f"❌ Out-of-scope response error: {e}")
             return f"I'm here to help with GoodBooks ERP. What would you like to know about our system?"
     
     async def apply_role_perspective(self, answer: str, user_role: str, question: str) -> str:
@@ -2603,19 +2603,19 @@ class AIOrchestrationAgent:
         try:
             greeting_words = ['hello', 'hi there', 'welcome', 'greetings', "i'm here to help"]
             if any(word in answer.lower() for word in greeting_words) and len(answer) < 200:
-                logger.info("âš¡ Skipping role adaptation - greeting detected")
+                logger.info("⚡ Skipping role adaptation - greeting detected")
                 return answer
             
             error_phrases = ['error', 'try again', 'something went wrong', "couldn't", "unable to"]
             if any(phrase in answer.lower() for phrase in error_phrases):
-                logger.info("âš¡ Skipping role adaptation - error message")
+                logger.info("⚡ Skipping role adaptation - error message")
                 return answer
             
             if len(answer.strip()) < 30:
-                logger.info("âš¡ Skipping role adaptation - answer too short")
+                logger.info("⚡ Skipping role adaptation - answer too short")
                 return answer
             
-            logger.info(f"ðŸŽ­ Applying {user_role} perspective to answer...")
+            logger.info(f"🎭 Applying {user_role} perspective to answer...")
             
             role_personality = ROLE_SYSTEM_PROMPTS.get(user_role, ROLE_SYSTEM_PROMPTS[UserRole.CLIENT])
             
@@ -2638,17 +2638,17 @@ Rewritten Answer:"""
             role_adapted = (response.content if hasattr(response, 'content') else str(response)).strip()
             
             if role_adapted and len(role_adapted) > 20:
-                logger.info(f"âœ… Role perspective applied successfully ({len(role_adapted)} chars)")
+                logger.info(f"✅ Role perspective applied successfully ({len(role_adapted)} chars)")
                 return role_adapted
             else:
-                logger.warning("âš ï¸ Role adaptation produced insufficient result, using original")
+                logger.warning("⚠️ Role adaptation produced insufficient result, using original")
                 return answer
             
         except asyncio.TimeoutError:
-            logger.warning("â±ï¸ Role adaptation timeout, using original answer")
+            logger.warning("⏱️ Role adaptation timeout, using original answer")
             return answer
         except Exception as e:
-            logger.error(f"âŒ Role perspective error: {e}")
+            logger.error(f"❌ Role perspective error: {e}")
             return answer
     
     async def _handle_source_inquiry(self, username: str, question: str, thread_id: str, user_role: str) -> dict:
@@ -2845,8 +2845,8 @@ Rewritten Answer:"""
 
         start_time = time.time()
         logger.info("="*80)
-        logger.info(f"ðŸš€ NEW REQUEST from {username} (Role: {user_role})")
-        logger.info(f"ðŸ'¬ Question: {question}")
+        logger.info(f"🚀 NEW REQUEST from {username} (Role: {user_role})")
+        logger.info(f"💬 Question: {question}")
         logger.info("="*80)
 
         # IMPROVED: Only prompt for role when it's a NEW thread with no role set
@@ -2867,7 +2867,7 @@ Rewritten Answer:"""
                         thread.user_role = user_role
                         thread.user_name = user_name
                         await asyncio.to_thread(history_manager.save_threads)
-                    logger.info(f"ðŸŽ­ User set role to: {user_role}, name: {user_name} for thread {thread_id}")
+                    logger.info(f"🎭 User set role to: {user_role}, name: {user_name} for thread {thread_id}")
                     confirmation = f"Hello {user_name if user_name else username}! I've set your role to {user_role}. How can I help you with GoodBooks ERP today?"
                     return {
                         "response":     confirmation,
@@ -2900,24 +2900,24 @@ For example: "Name: John, Role: developer" """
         if thread_id and is_existing_thread:
             thread = history_manager.get_thread(thread_id)
             if thread:
-                # âœ… IMPROVED: Better role persistence and retrieval
+                # ✅ IMPROVED: Better role persistence and retrieval
                 if thread.user_role:
                     user_role = thread.user_role
-                    logger.info(f"âœ… Using persisted role from thread {thread_id}: {user_role}")
+                    logger.info(f"✅ Using persisted role from thread {thread_id}: {user_role}")
                 else:
                     # Thread exists but no role set - this shouldn't happen for existing threads
-                    logger.warning(f"âš ï¸ Existing thread {thread_id} has no role set - using login role")
+                    logger.warning(f"⚠️ Existing thread {thread_id} has no role set - using login role")
                     user_role = user_role  # Use the provided role
                     thread.user_role = user_role  # Set it for future use
                     await asyncio.to_thread(history_manager.save_threads)
             else:
                 # Thread ID provided but thread not found - create new thread
-                logger.warning(f"âš ï¸ Thread {thread_id} not found, creating new thread")
+                logger.warning(f"⚠️ Thread {thread_id} not found, creating new thread")
                 thread_id = history_manager.create_new_thread(username, question)
                 is_existing_thread = False
 
         if is_greeting(question):
-            logger.info(f"âš¡ INSTANT greeting response (0.0s)")
+            logger.info(f"⚡ INSTANT greeting response (0.0s)")
             greeting_response = get_greeting_response(user_role)
 
             # Skip all slow operations for greetings - do them in background
@@ -3147,7 +3147,7 @@ For example: "Name: John, Role: developer" """
                         _edownload_url = None
                         if _efile_id:
                             _edownload_url = f"{BASE_URL}/gbaiapi/download/{_efile_id}"
-                            _file_answer += f"\n\nðŸ“¥ Download {_efmt.upper()}: {_edownload_url}"
+                            _file_answer += f"\n\n📥 Download {_efmt.upper()}: {_edownload_url}"
                 await asyncio.to_thread(update_enhanced_memory, username, question, _file_answer, "file_intelligence", user_role, thread_id)
                 return {
                     "response":     _file_answer,
@@ -3157,9 +3157,9 @@ For example: "Name: John, Role: developer" """
                     "user_role":    user_role,
                     "download_url": _edownload_url
                 }
-        # â“€â“€ End File Intelligence â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€
+        # ⓀⓀ End File Intelligence ⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀ
 
-        # â“€â“€ Agentic Classifier: personal + action intents â†' Chat Interface API â“€
+        # ⓀⓀ Agentic Classifier: personal + action intents → Chat Interface API Ⓚ
         # Handle only broad capability questions here. Feature-specific help
         # (such as how to apply for leave) keeps using the normal routing below.
         _help_question = question.lower().strip().rstrip("?!.")
@@ -3236,7 +3236,7 @@ For example: "Name: John, Role: developer" """
                     "user_role": user_role,
                     "download_url": None
                 }
-            # Session API failed â†' fall through to existing bots
+            # Session API failed → fall through to existing bots
             logger.warning(f"[AgenticClassifier] Session API failed for {username} -- falling back to existing bots")
         else:
             # No active session -- classify the intent fresh
@@ -3269,11 +3269,11 @@ For example: "Name: John, Role: developer" """
                         "user_role": user_role,
                         "download_url": None
                     }
-                # API failed â†' log and fall through to existing bots
+                # API failed → log and fall through to existing bots
                 logger.warning(f"[AgenticClassifier] API unavailable for intent={_agentic_intent} -- falling back to existing bots")
-        # â“€â“€ End Agentic Classifier â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€
+        # ⓀⓀ End Agentic Classifier ⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀ
 
-        logger.info("ðŸ“š Building conversational context...")
+        logger.info("📚 Building conversational context...")
         if is_existing_thread and thread_id:
             context = build_conversational_context(username, question, thread_id, thread_isolation=True)
         else:
@@ -3384,7 +3384,7 @@ For example: "Name: John, Role: developer" """
         if _is_retry and await is_source_inquiry(question):
             return await self._handle_source_inquiry(username, question, thread_id, user_role)
 
-        # â“€â“€ Base Answer Quality (every question) â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€
+        # ⓀⓀ Base Answer Quality (every question) ⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀ
         # Lightweight instruction appended to context for ALL questions.
         # Reinforces bot prompts to ensure complete, precise first-time answers.
         _base_quality = (
@@ -3396,9 +3396,9 @@ For example: "Name: John, Role: developer" """
             "=== END QUALITY STANDARD ==="
         )
         context = (context + _base_quality) if context else _base_quality
-        # â“€â“€ End Base Answer Quality â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€
+        # ⓀⓀ End Base Answer Quality ⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀ
 
-        # â“€â“€ Deep Analysis Detection â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€
+        # ⓀⓀ Deep Analysis Detection ⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀ
         # Triggers when user is dissatisfied OR repeats the same question.
         # Only modifies the context string -- no bot logic or routing is changed.
         deep_analysis_needed = False
@@ -3418,9 +3418,9 @@ For example: "Name: John, Role: developer" """
         # wording the user actually typed (e.g. "the above answer is not correct").
         if any(phrase in _original_retry_msg.lower() for phrase in dissatisfaction_phrases):
             deep_analysis_needed = True
-            logger.info("ðŸ“ Deep analysis triggered: dissatisfaction signal detected")
+            logger.info("📍 Deep analysis triggered: dissatisfaction signal detected")
 
-        # Signal 2: Current question has â‰¥70% word overlap with the last question
+        # Signal 2: Current question has ≥70% word overlap with the last question
         # (same question asked again, possibly rephrased)
         # Skipped on a retry: `question` was just set equal to the replayed
         # original question, so it would trivially ~100%-match the thread's last
@@ -3442,7 +3442,7 @@ For example: "Name: John, Role: developer" """
                         _overlap = len(_curr_words & _prev_words) / max(len(_curr_words), len(_prev_words))
                         if _overlap >= 0.7:
                             deep_analysis_needed = True
-                            logger.info(f"ðŸ“ Deep analysis triggered: question similarity {_overlap:.0%}")
+                            logger.info(f"📍 Deep analysis triggered: question similarity {_overlap:.0%}")
 
         if deep_analysis_needed:
             _depth_note = (
@@ -3456,10 +3456,10 @@ For example: "Name: John, Role: developer" """
                 "=== END DEEP ANALYSIS ==="
             )
             context = (context + _depth_note) if context else _depth_note
-            logger.info("ðŸ“£ Deep analysis instruction appended to context")
-        # â“€â“€ End Deep Analysis Detection â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€
+            logger.info("📣 Deep analysis instruction appended to context")
+        # ⓀⓀ End Deep Analysis Detection ⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀ
 
-        # â“€â“€ Follow-up detection: short question referencing previous turn â“€â“€â“€â“€â“€â“€
+        # ⓀⓀ Follow-up detection: short question referencing previous turn ⓀⓀⓀⓀⓀⓀ
         # Reuse last bot_type so "tell me more" / "show more" stay in the same bot
         # instead of falling through to AI routing (saves 5-15s per follow-up)
         _followup_thread = history_manager.get_thread(thread_id) if thread_id else None
@@ -3474,12 +3474,12 @@ For example: "Name: John, Role: developer" """
                 _last_bot = _thread.messages[-1].get("bot_type", "")
                 _skip_types = {"greeting", "role_setup", "role_prompt", "out_of_scope", "general_fallback", "error", ""}
                 if _last_bot not in _skip_types:
-                    logger.info(f"ðŸ“„ Follow-up detected â†' reusing last bot: {_last_bot}")
+                    logger.info(f"📄 Follow-up detected → reusing last bot: {_last_bot}")
                     intent = _last_bot
                     selected_bot = self.bots.get(intent, self.bots["general"])
                     answer = None
                     bot_type = intent
-                    logger.info(f"ðŸ¤– Executing {intent} bot (follow-up)...")
+                    logger.info(f"🤖 Executing {intent} bot (follow-up)...")
                     try:
                         answer = await asyncio.wait_for(
                             selected_bot.answer(question, context, user_role, username),
@@ -3494,7 +3494,7 @@ For example: "Name: John, Role: developer" """
                         _formatted = await asyncio.to_thread(formatter_agent.format, question, answer)
                         await asyncio.to_thread(update_enhanced_memory, username, _original_retry_msg if _is_retry else question, answer, bot_type, user_role, thread_id)
                         elapsed = time.time() - start_time
-                        logger.info(f"âœ… Follow-up completed in {elapsed:.2f}s")
+                        logger.info(f"✅ Follow-up completed in {elapsed:.2f}s")
                         return {
                             "response":     answer,
                             "formatted":    _formatted,
@@ -3503,7 +3503,7 @@ For example: "Name: John, Role: developer" """
                             "user_role":    user_role,
                             "download_url": None
                         }
-        # â“€â“€ End follow-up detection â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€
+        # ⓀⓀ End follow-up detection ⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀ
 
         semantic_route = await self._resolve_semantic_route(question, username, user_role, thread_id)
         intent = None
@@ -3522,12 +3522,12 @@ For example: "Name: John, Role: developer" """
             intent = semantic_route["bot_type"]
             logger.info(f"[SemanticRouter] Direct route selected: {intent}")
 
-        logger.info("ðŸŽ¯ Detecting intent...")
+        logger.info("🎯 Detecting intent...")
         if intent is None:
             intent = await self.detect_intent_with_ai(question, context)
-        logger.info(f"ðŸŽ¯ INTENT SELECTED: {intent}")
+        logger.info(f"🎯 INTENT SELECTED: {intent}")
 
-        # ðŸ“— ENHANCED: Add cross-bot context sharing
+        # 📗 ENHANCED: Add cross-bot context sharing
         cross_bot_contexts = shared_context_registry.get_relevant_contexts(username, intent, question)
         if cross_bot_contexts:
             context_parts = [context] if context else []
@@ -3548,7 +3548,7 @@ For example: "Name: John, Role: developer" """
                 context_parts.append("")
 
             context = "\n".join(context_parts)
-            logger.info(f"ðŸ“— Added {len(cross_bot_contexts)} cross-bot contexts")
+            logger.info(f"📗 Added {len(cross_bot_contexts)} cross-bot contexts")
         
         selected_bot = self.bots.get(intent, self.bots["general"])
         answer = None
@@ -3559,18 +3559,18 @@ For example: "Name: John, Role: developer" """
         if any(p in question.lower() for p in _HOW_TO_PATTERNS):
             context += "\n\n=== ANSWERING RULE ===\nThis question asks HOW TO do something. You MUST respond with numbered navigation steps. Do NOT give a general module description.\n=== END RULE ==="
 
-        logger.info(f"ðŸ¤– Executing {intent} bot...")
+        logger.info(f"🤖 Executing {intent} bot...")
         try:
             answer = await asyncio.wait_for(
                 selected_bot.answer(question, context, user_role, username),
                 timeout=120.0
             )
-            logger.info(f"ðŸ“¥ {intent} bot response received: {len(answer) if answer else 0} chars")
+            logger.info(f"📥 {intent} bot response received: {len(answer) if answer else 0} chars")
         except asyncio.TimeoutError:
-            logger.error(f"â±ï¸ Bot {intent} execution timeout (120s)")
+            logger.error(f"⏱️ Bot {intent} execution timeout (120s)")
             answer = None
         except Exception as e:
-            logger.error(f"âŒ Bot {intent} execution error: {e}", exc_info=True)
+            logger.error(f"❌ Bot {intent} execution error: {e}", exc_info=True)
             answer = None
 
         # Fix 4: Answer validation — retry with focus hint if topic overlap is too low
@@ -3592,30 +3592,30 @@ For example: "Name: John, Role: developer" """
                     logger.warning(f"[AnswerValidation] Retry failed: {_ve}")
 
         if not answer or len(answer.strip()) < 10:
-            logger.warning(f"âš ï¸ Primary bot '{intent}' returned insufficient answer (len={len(answer) if answer else 0})")
+            logger.warning(f"⚠️ Primary bot '{intent}' returned insufficient answer (len={len(answer) if answer else 0})")
             
             if intent != "general":
-                logger.info("ðŸ“„ Attempting fallback to general bot...")
+                logger.info("📄 Attempting fallback to general bot...")
                 try:
                     answer = await asyncio.wait_for(
                         self.bots["general"].answer(question, context, user_role, username),
                         timeout=120.0
                     )
                     if answer and len(answer.strip()) >= 10:
-                        logger.info(f"âœ… General bot fallback successful: {len(answer)} chars")
+                        logger.info(f"✅ General bot fallback successful: {len(answer)} chars")
                         bot_type = "general_fallback"
                     else:
-                        logger.warning("âš ï¸ General bot fallback also returned insufficient answer")
+                        logger.warning("⚠️ General bot fallback also returned insufficient answer")
                         answer = None
                 except asyncio.TimeoutError:
-                    logger.error("â±ï¸ General bot fallback timeout")
+                    logger.error("⏱️ General bot fallback timeout")
                     answer = None
                 except Exception as e:
-                    logger.error(f"âŒ General bot fallback error: {e}", exc_info=True)
+                    logger.error(f"❌ General bot fallback error: {e}", exc_info=True)
                     answer = None
         
         if not answer or len(answer.strip()) < 10:
-            logger.info(f"ðŸš« No valid answer from any bot, generating out-of-scope response")
+            logger.info(f"🚫 No valid answer from any bot, generating out-of-scope response")
             answer = await self.generate_out_of_scope_response(question, user_role)
             bot_type = "out_of_scope"
         else:
@@ -3629,7 +3629,7 @@ For example: "Name: John, Role: developer" """
         answer = _fmt_response(question, answer)
         _formatted = await asyncio.to_thread(formatter_agent.format, question, answer)
 
-        # â“€â“€ Export check: user asked for a downloadable file â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€
+        # ⓀⓀ Export check: user asked for a downloadable file ⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀ
         _download_url = None
         if EXPORT_ENGINE_AVAILABLE:
             _export_fmt = export_engine.detect_export_format(question)
@@ -3642,9 +3642,9 @@ For example: "Name: John, Role: developer" """
                 )
                 if _export_id:
                     _download_url = f"{BASE_URL}/gbaiapi/download/{_export_id}"
-                    answer += f"\n\nðŸ“¥ Download {_export_fmt.upper()}: {_download_url}"
-                    logger.info(f"[ExportEngine] Built {_export_fmt} export â†' {_export_id}")
-        # â“€â“€ End export check â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€â“€
+                    answer += f"\n\n📥 Download {_export_fmt.upper()}: {_download_url}"
+                    logger.info(f"[ExportEngine] Built {_export_fmt} export → {_export_id}")
+        # ⓀⓀ End export check ⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀⓀ
 
         logger.info("💾 Storing conversation...")
  
@@ -3691,10 +3691,10 @@ For example: "Name: John, Role: developer" """
 
         elapsed = time.time() - start_time
         logger.info("="*80)
-        logger.info(f"âœ… REQUEST COMPLETED in {elapsed:.2f}s")
-        logger.info(f"ðŸ¤– Bot Type: {bot_type}")
-        logger.info(f"ðŸ“ Response Length: {len(answer)} chars")
-        logger.info(f"ðŸ'¤ User Role: {user_role}")
+        logger.info(f"✅ REQUEST COMPLETED in {elapsed:.2f}s")
+        logger.info(f"🤖 Bot Type: {bot_type}")
+        logger.info(f"📏 Response Length: {len(answer)} chars")
+        logger.info(f"👤 User Role: {user_role}")
         logger.info("="*80)
 
         return {
@@ -3777,7 +3777,7 @@ def parse_name_and_role(message: str) -> tuple[str, str]:
     # Strategy 3: Removed - too broad, was causing false positives in normal questions
     
     # Strategy 4: Simple space-separated format (Name Role) - Extract name even if role found
-    if not name:  # âœ… FIX: Only check for name, role may already be found
+    if not name:  # ✅ FIX: Only check for name, role may already be found
         words = message.split()
         if len(words) >= 2:
             # Check if any word is a valid role to identify name position
@@ -3807,8 +3807,8 @@ def parse_name_and_role(message: str) -> tuple[str, str]:
         if role not in valid_roles:
             role = None  # Invalid role
     
-    logger.info(f"ðŸ“ Parsed message: '{message}'")
-    logger.info(f"   â†' Name: {name}, Role: {role}")
+    logger.info(f"📍 Parsed message: '{message}'")
+    logger.info(f"   → Name: {name}, Role: {role}")
     
     return name, role
 
@@ -3874,7 +3874,7 @@ def update_enhanced_memory(username: str, question: str, answer: str, bot_type: 
             history_manager.add_message_to_thread(thread_id, question, answer, bot_type)
 
         enhanced_memory.store_conversation_turn(username, question, answer, bot_type, user_role, thread_id)
-        logger.info("ðŸ'¾ Memory stored successfully")
+        logger.info("💾 Memory stored successfully")
     except Exception as e:
         logger.error(f"Error storing memory: {e}")
 
@@ -3965,11 +3965,11 @@ app.include_router(voice_agent.router)
 @app.on_event("startup")
 async def init_db_tables():
     """Create PostgreSQL tables and load knowledge base on startup."""
-    logger.info("ðŸš€ Starting up -- initialising PostgreSQL schema...")
+    logger.info("🚀 Starting up -- initialising PostgreSQL schema...")
     create_tables()
-    logger.info("ðŸ“š Loading knowledge base (DuckDB + FAISS)...")
+    logger.info("📚 Loading knowledge base (DuckDB + FAISS)...")
     await asyncio.to_thread(knowledge_loader.load_all, ai_resources.embeddings)
-    logger.info("âœ… Knowledge base ready.")
+    logger.info("✅ Knowledge base ready.")
 
 
 # ===========================
@@ -3995,7 +3995,7 @@ async def ai_role_based_chat(message: Message, Login: str = Header(...)):
     try:
         login_dto = json.loads(Login)
         username = login_dto.get("UserName", "anonymous")
-        # âœ… FIX: Always get user_role from login_dto, not from session
+        # ✅ FIX: Always get user_role from login_dto, not from session
         role_id = str(login_dto.get("roleid", ""))
         user_role = ROLEID_TO_NAME.get(role_id, "client").lower()
     except Exception:
@@ -4013,7 +4013,7 @@ async def ai_role_based_chat(message: Message, Login: str = Header(...)):
     try:
         # Create new thread first -- thread_id is unique per conversation/device
         thread_id = await asyncio.to_thread(history_manager.create_new_thread, username, user_input)
-        logger.info(f"ðŸ“ Created new thread: {thread_id}")
+        logger.info(f"📍 Created new thread: {thread_id}")
 
         # Use thread_id as session key -- isolates sessions per device/conversation
         session_info = user_sessions.get(thread_id, {})
@@ -4034,8 +4034,8 @@ async def ai_role_based_chat(message: Message, Login: str = Header(...)):
         session_info["last_thread_id"] = thread_id
         user_sessions[thread_id] = session_info
         
-        # âœ… FIX: User is registered and has role, process as normal query
-        logger.info(f"âœ… User {username} is registered as {user_role}")
+        # ✅ FIX: User is registered and has role, process as normal query
+        logger.info(f"✅ User {username} is registered as {user_role}")
         
         # Set thread role if not already set
         if not thread.user_role:
@@ -4044,7 +4044,7 @@ async def ai_role_based_chat(message: Message, Login: str = Header(...)):
         
         # Check if it's a greeting
         if is_greeting(user_input):
-            logger.info(f"âš¡ INSTANT greeting response (0.0s)")
+            logger.info(f"⚡ INSTANT greeting response (0.0s)")
             greeting_response = get_greeting_response(user_role)
             
             asyncio.create_task(
@@ -4066,12 +4066,12 @@ async def ai_role_based_chat(message: Message, Login: str = Header(...)):
             }
         
         # Build filtered context
-        logger.info("ðŸ“š Building conversational context...")
+        logger.info("📚 Building conversational context...")
         context, source_files = await build_filtered_context(
             username, user_input, thread_id=thread_id, is_existing_thread=False
         )
         
-        logger.info(f"ðŸ“ Built filtered context from {len(source_files)} source(s)")
+        logger.info(f"📍 Built filtered context from {len(source_files)} source(s)")
         
         # Process request
         result = await ai_orchestrator.process_request(username, user_role, user_input, thread_id, is_existing_thread=False, login_dto=login_dto)
@@ -4085,12 +4085,12 @@ async def ai_role_based_chat(message: Message, Login: str = Header(...)):
             result["sources_used"] = source_tracker.format_sources_for_response(source_files)
         result["thread_id"] = thread_id
         
-        logger.info(f"âœ… Response sent using sources: {source_files}")
-        logger.info(f"âœ… Chat response sent to {username} ({user_role})")
+        logger.info(f"✅ Response sent using sources: {source_files}")
+        logger.info(f"✅ Chat response sent to {username} ({user_role})")
         return result
         
     except Exception as e:
-        logger.error(f"âŒ AI orchestration error: {str(e)}")
+        logger.error(f"❌ AI orchestration error: {str(e)}")
         logger.error(f"Traceback: {traceback.format_exc()}")
         
         error_response = "I encountered an error processing your request. Please try again or rephrase your question."
@@ -4132,10 +4132,10 @@ async def ai_thread_chat(request: ThreadRequest, Login: str = Header(...)):
     if not thread or thread.username != username:
         return JSONResponse(status_code=404, content={"response": "Thread not found or access denied"})
     
-    # âœ… FIX: Prioritize thread's persisted role if it exists
+    # ✅ FIX: Prioritize thread's persisted role if it exists
     if thread.user_role and thread.user_role != "unknown":
         user_role = thread.user_role
-        logger.info(f"ðŸŽ­ Using persisted role from thread: {user_role}")
+        logger.info(f"🎭 Using persisted role from thread: {user_role}")
 
     # No saved role on this thread: take it from the user's department
     if not thread.user_role or thread.user_role == "unknown":
@@ -4151,16 +4151,16 @@ async def ai_thread_chat(request: ThreadRequest, Login: str = Header(...)):
         session_info["user_name"] = username
         user_sessions[thread_id] = session_info
     
-    # âœ… FIX: User has role, process normally
+    # ✅ FIX: User has role, process normally
     try:
-        logger.info(f"ðŸ“ Continuing thread {thread_id} with role: {user_role}")
+        logger.info(f"📍 Continuing thread {thread_id} with role: {user_role}")
         
         # Build filtered context FOR EXISTING THREAD
         context, source_files = await build_filtered_context(
             username, user_input, thread_id=thread_id, is_existing_thread=True
         )
         
-        logger.info(f"ðŸ“ Built filtered context from {len(source_files)} source(s)")
+        logger.info(f"📍 Built filtered context from {len(source_files)} source(s)")
         
         result = await ai_orchestrator.process_request(
             username, user_role, user_input, thread_id, is_existing_thread=True, login_dto=login_dto
@@ -4175,12 +4175,12 @@ async def ai_thread_chat(request: ThreadRequest, Login: str = Header(...)):
             result["sources_used"] = source_tracker.format_sources_for_response(source_files)
         result["thread_id"] = thread_id
 
-        logger.info(f"âœ… Response sent using sources: {source_files}")
-        logger.info(f"âœ… Thread response sent to {username} ({user_role})")
+        logger.info(f"✅ Response sent using sources: {source_files}")
+        logger.info(f"✅ Thread response sent to {username} ({user_role})")
         return result
         
     except Exception as e:
-        logger.error(f"âŒ Thread chat error: {str(e)}")
+        logger.error(f"❌ Thread chat error: {str(e)}")
         logger.error(f"Traceback: {traceback.format_exc()}")
         error_response = "I encountered an error. Please try again."
         return JSONResponse(
@@ -4195,7 +4195,7 @@ async def get_conversation_threads(Login: str = Header(...), limit: int = 50):
         login_dto = json.loads(Login)
         username = login_dto.get("UserName", "anonymous")
         
-        # âœ… Map roleid to role name if present, otherwise fallback to "Role"
+        # ✅ Map roleid to role name if present, otherwise fallback to "Role"
         role_id = str(login_dto.get("roleid", ""))
         user_role = ROLEID_TO_NAME.get(role_id, "client").lower()
     except Exception:
@@ -4328,16 +4328,16 @@ async def system_status():
         "bot_status": bot_status,
         "memory_system": memory_stats,
         "features": [
-            "âš¡ INSTANT greeting responses (<1s)",
-            "ðŸš€ Enhanced keyword-based fast routing with math detection",
-            "ðŸŽ¯ Improved AI intent detection with 10s timeout",
-            "ðŸ“„ Comprehensive fallback chain (Primary â†' General â†' Out-of-scope)",
-            "ðŸŽ­ Smart role adaptation (skips only when appropriate)",
-            "â±ï¸ Increased timeouts for all LLM operations",
-            "ðŸ“ Enhanced logging throughout entire pipeline",
-            "ðŸ“ Intelligent fallback based on question structure",
-            "ðŸ'¾ Background memory storage (non-blocking)",
-            "ðŸ§  Context-aware routing decisions"
+            "⚡ INSTANT greeting responses (<1s)",
+            "🚀 Enhanced keyword-based fast routing with math detection",
+            "🎯 Improved AI intent detection with 10s timeout",
+            "📄 Comprehensive fallback chain (Primary → General → Out-of-scope)",
+            "🎭 Smart role adaptation (skips only when appropriate)",
+            "⏱️ Increased timeouts for all LLM operations",
+            "📝 Enhanced logging throughout entire pipeline",
+            "📍 Intelligent fallback based on question structure",
+            "💾 Background memory storage (non-blocking)",
+            "🧠 Context-aware routing decisions"
         ],
         "performance": {
             "greeting_response": "<1 second",
@@ -4350,17 +4350,17 @@ async def system_status():
             "role_adaptation_timeout": "15 seconds"
         },
         "optimizations": [
-            "âœ… Enhanced keyword detection with math pattern recognition",
-            "âœ… Intent caching system",
-            "âœ… Smart role adaptation (only when needed)",
-            "âœ… Comprehensive fallback chain",
-            "âœ… Parallel async execution",
-            "âœ… Background memory storage",
-            "âœ… Increased timeouts for stability",
-            "âœ… Better error handling and logging",
-            "âœ… Question structure analysis for fallbacks",
-            "âœ… Sub-bot availability checking",
-            "âœ… Detailed performance tracking"
+            "✅ Enhanced keyword detection with math pattern recognition",
+            "✅ Intent caching system",
+            "✅ Smart role adaptation (only when needed)",
+            "✅ Comprehensive fallback chain",
+            "✅ Parallel async execution",
+            "✅ Background memory storage",
+            "✅ Increased timeouts for stability",
+            "✅ Better error handling and logging",
+            "✅ Question structure analysis for fallbacks",
+            "✅ Sub-bot availability checking",
+            "✅ Detailed performance tracking"
         ]
     }
 
@@ -4371,7 +4371,7 @@ async def get_user_statistics(Login: str = Header(...)):
         login_dto = json.loads(Login)
         username = login_dto.get("UserName", "anonymous")
         
-        # âœ… Map roleid to role name if present, otherwise fallback to "Role"
+        # ✅ Map roleid to role name if present, otherwise fallback to "Role"
         role_id = str(login_dto.get("roleid", ""))
         user_role = ROLEID_TO_NAME.get(role_id, "client").lower()
     except Exception:
@@ -4422,7 +4422,7 @@ async def cleanup_old_data(Login: str = Header(...), days_to_keep: int = 90):
     try:
         login_dto = json.loads(Login)
         
-        # âœ… Map roleid to role name if present, otherwise fallback to "Role"
+        # ✅ Map roleid to role name if present, otherwise fallback to "Role"
         role_id = str(login_dto.get("roleid", ""))
         user_role = ROLEID_TO_NAME.get(role_id, "client").lower()
         
@@ -4471,7 +4471,7 @@ async def get_performance_stats():
             "semantic_layer": "Additive semantic routing with fallback",
             "secondary": "AI-based intent detection",
             "fallback": "Question structure analysis",
-            "bot_chain": "Primary bot â†' General bot â†' Out-of-scope"
+            "bot_chain": "Primary bot → General bot → Out-of-scope"
         }
     }
 
@@ -4482,7 +4482,7 @@ async def test_bot(bot_name: str, question: str = "What is GoodBooks?", Login: s
         login_dto = json.loads(Login)
         username = login_dto.get("UserName", "anonymous")
         
-        # âœ… Map roleid to role name if present, otherwise fallback to "Role"
+        # ✅ Map roleid to role name if present, otherwise fallback to "Role"
         role_id = str(login_dto.get("roleid", ""))
         user_role = ROLEID_TO_NAME.get(role_id, "client").lower()
     except Exception:
@@ -4492,7 +4492,7 @@ async def test_bot(bot_name: str, question: str = "What is GoodBooks?", Login: s
         return JSONResponse(status_code=404, content={"response": f"Bot '{bot_name}' not found. Available: {list(ai_orchestrator.bots.keys())}"})
     
     try:
-        logger.info(f"ðŸ§ª Testing {bot_name} bot with question: {question}")
+        logger.info(f"🧪 Testing {bot_name} bot with question: {question}")
         start_time = time.time()
         
         selected_bot = ai_orchestrator.bots[bot_name]
@@ -4529,7 +4529,7 @@ async def test_bot(bot_name: str, question: str = "What is GoodBooks?", Login: s
 async def test_routing(question: str):
     """Test intent routing without executing bot (for debugging)"""
     try:
-        logger.info(f"ðŸ§ª Testing routing for question: {question}")
+        logger.info(f"🧪 Testing routing for question: {question}")
         
         keyword_intent = ai_orchestrator._get_cached_intent(question)
         semantic_intent = "none"
@@ -5090,64 +5090,64 @@ async def startup_event():
     global history_manager, embeddings, enhanced_memory, answer_learning_memory, ai_orchestrator
     
     logger.info("=" * 80)
-    logger.info("ðŸš€ GoodBooks AI Orchestrator starting")
+    logger.info("🚀 GoodBooks AI Orchestrator starting")
     logger.info("=" * 80)
 
     try:
         # --------------------------------------------------
-        # ðŸ“¥ INITIALIZE HEAVY COMPONENTS FIRST
+        # 📥 INITIALIZE HEAVY COMPONENTS FIRST
         # --------------------------------------------------
         # Reuse the already-loaded embeddings from ai_resources singleton -- avoids loading
         # the same 500MB model twice and prevents OOM crashes on low-memory containers.
-        logger.info("ðŸ“¦ Reusing shared embeddings from ai_resources...")
+        logger.info("📦 Reusing shared embeddings from ai_resources...")
         embeddings = ai_resources.embeddings
-        logger.info("âœ… Embeddings ready (shared)")
+        logger.info("✅ Embeddings ready (shared)")
         if FILE_ENGINE_AVAILABLE and hasattr(file_engine, "set_embeddings"):
             file_engine.set_embeddings(embeddings)
-            logger.info("âœ… File engine embeddings configured")
+            logger.info("✅ File engine embeddings configured")
 
-        logger.info("ðŸ'¾ Loading conversation memory from PostgreSQL...")
+        logger.info("💾 Loading conversation memory from PostgreSQL...")
         enhanced_memory = EnhancedConversationalMemory(
             vectorstore_path="memory_store",
             metadata_file="memory_meta.json",
             embeddings=embeddings
         )
-        logger.info("âœ… Memory loaded")
+        logger.info("✅ Memory loaded")
 
         if ANSWER_LEARNING_AVAILABLE and AnswerLearningMemory:
-            logger.info("ðŸ§  Loading answer feedback memory from PostgreSQL...")
+            logger.info("🧠 Loading answer feedback memory from PostgreSQL...")
             answer_learning_memory = AnswerLearningMemory()
-            logger.info("âœ… Answer feedback memory loaded")
+            logger.info("✅ Answer feedback memory loaded")
         else:
-            logger.warning("âš ï¸ Answer feedback memory unavailable; continuing without it")
+            logger.warning("⚠️ Answer feedback memory unavailable; continuing without it")
 
-        logger.info("ðŸ“š Loading conversation threads from PostgreSQL...")
+        logger.info("📚 Loading conversation threads from PostgreSQL...")
         history_manager = ConversationHistoryManager()
-        logger.info("âœ… Threads loaded")
+        logger.info("✅ Threads loaded")
         
-        logger.info("ðŸ¤– Initializing AI orchestrator...")
+        logger.info("🤖 Initializing AI orchestrator...")
         ai_orchestrator = AIOrchestrationAgent()
-        logger.info("âœ… Orchestrator ready")
+        logger.info("✅ Orchestrator ready")
 
         # --------------------------------------------------
-        # ðŸ“¥ WARM RUNPOD MODELS (optional -- non-fatal)
+        # 📥 WARM RUNPOD MODELS (optional -- non-fatal)
         # Main endpoint (routing + response): wait for it -- fast (~10s), needed immediately.
         # SQL endpoint: fire in background -- slow model, must not block startup.
         # --------------------------------------------------
         async def _warm(coro, name):
             try:
                 await asyncio.wait_for(coro, timeout=250)
-                logger.info(f"âœ… {name} warmed")
+                logger.info(f"✅ {name} warmed")
             except Exception as e:
-                logger.warning(f"âš ï¸ {name} warm-up failed (non-fatal): {e}")
+                logger.warning(f"⚠️ {name} warm-up failed (non-fatal): {e}")
 
         # Wait for main endpoint (routing + response) -- completes in ~10s
-        logger.info("ðŸ“¥ Warming main RunPod endpoint (routing + response)...")
+        logger.info("📥 Warming main RunPod endpoint (routing + response)...")
         await asyncio.gather(
             _warm(asyncio.to_thread(ai_resources.routing_llm.invoke, "ping"), "routing_llm"),
             _warm(asyncio.to_thread(ai_resources.response_llm.invoke, "ping"), "response_llm"),
         )
-        logger.info("ðŸ“¥ Main endpoint warm-up complete")
+        logger.info("📥 Main endpoint warm-up complete")
 
         # Fire sql_llm warmup in background -- heavy model, don't block startup
         # Must use call_sql_endpoint (correct payload format: query + schema)
@@ -5155,28 +5155,28 @@ async def startup_event():
         asyncio.create_task(
             _warm(asyncio.to_thread(call_sql_endpoint, "list all records", "test(id)"), "sql_llm")
         )
-        logger.info("ðŸ“¥ SQL endpoint warming in background (non-blocking)")
+        logger.info("📥 SQL endpoint warming in background (non-blocking)")
 
         # Build Schema RAG index in background -- non-blocking, safe to fail
         from schema_rag import build_or_load_index
         asyncio.create_task(asyncio.to_thread(build_or_load_index))
-        logger.info("ðŸ“ Schema RAG index building in background (non-blocking)")
+        logger.info("📐 Schema RAG index building in background (non-blocking)")
 
         # --------------------------------------------------
-        # ðŸ“¦ FORCE FAISS INTO MEMORY (if exists)
+        # 📦 FORCE FAISS INTO MEMORY (if exists)
         # --------------------------------------------------
         if enhanced_memory and enhanced_memory.memory_vectorstore:
-            logger.info("ðŸ“¦ Warming FAISS index...")
+            logger.info("📦 Warming FAISS index...")
             try:
                 enhanced_memory.memory_vectorstore.similarity_search("warmup", k=1)
-                logger.info("âœ… FAISS warmed")
+                logger.info("✅ FAISS warmed")
             except Exception as e:
-                logger.warning(f"âš ï¸ FAISS warming failed: {e}")
+                logger.warning(f"⚠️ FAISS warming failed: {e}")
 
         # --------------------------------------------------
-        # ðŸ§ª REAL QUERY DRY RUN (MOST IMPORTANT)
+        # 🧪 REAL QUERY DRY RUN (MOST IMPORTANT)
         # --------------------------------------------------
-        logger.info("ðŸ§ª Running real-query warmup...")
+        logger.info("🧪 Running real-query warmup...")
         await ai_orchestrator.process_request(
             username="__warmup__",
             user_role="client",
@@ -5184,10 +5184,10 @@ async def startup_event():
             thread_id=None,
             is_existing_thread=False
         )
-        logger.info("âœ… Real-query warmup completed")
+        logger.info("✅ Real-query warmup completed")
 
         # --------------------------------------------------
-        # ðŸ¤– PRE-WARM SUB BOTS (SAFE)
+        # 🤖 PRE-WARM SUB BOTS (SAFE)
         # --------------------------------------------------
         async def warm_bot(bot, name):
             try:
@@ -5195,18 +5195,18 @@ async def startup_event():
                     bot.answer("hello", "", "client", "__warmup__"),
                     timeout=30
                 )
-                logger.info(f"ðŸ“¥ {name} bot warmed")
+                logger.info(f"📥 {name} bot warmed")
             except Exception:
-                logger.warning(f"âš ï¸ {name} bot warm skipped")
+                logger.warning(f"⚠️ {name} bot warm skipped")
 
-        # ðŸ“¥ Warm general bot only -- other bots have no dedicated model to warm.
+        # 📥 Warm general bot only -- other bots have no dedicated model to warm.
         # formula/report/menu/project/schema all use the same shared RunPod endpoint
         # which is already warmed above. Calling them here only wastes SQL calls.
         await warm_bot(GeneralBotWrapper(), "general")
 
 
         # --------------------------------------------------
-        # ðŸ§¹ BACKGROUND CLEANUP
+        # 🧹 BACKGROUND CLEANUP
         # --------------------------------------------------
         asyncio.create_task(
             asyncio.to_thread(history_manager.cleanup_old_threads, 180)
@@ -5223,39 +5223,39 @@ async def startup_event():
                 for k in stale:
                     user_sessions.pop(k, None)
                 if stale:
-                    logger.info(f"ðŸ§¹ Evicted {len(stale)} stale user sessions")
+                    logger.info(f"🧹 Evicted {len(stale)} stale user sessions")
 
         asyncio.create_task(_periodic_cleanup())
 
         logger.info("=" * 80)
-        logger.info("âœ… ALL SYSTEMS READY - App startup complete")
+        logger.info("✅ ALL SYSTEMS READY - App startup complete")
         logger.info("=" * 80)
 
     except Exception as e:
-        logger.error(f"âŒ STARTUP FAILED: {str(e)}", exc_info=True)
+        logger.error(f"❌ STARTUP FAILED: {str(e)}", exc_info=True)
         raise
     
 @app.on_event("shutdown")
 async def shutdown_event():
     logger.info("="*80)
-    logger.info("ðŸ›' Shutting down gracefully...")
+    logger.info("🛑 Shutting down gracefully...")
     logger.info("="*80)
     try:
         await asyncio.to_thread(history_manager.save_threads)
-        logger.info("âœ… All thread data saved to Firestore")
+        logger.info("✅ All thread data saved to Firestore")
         
         if enhanced_memory and enhanced_memory.memory_vectorstore:
-            logger.info("ðŸ'¾ Saving memory vectorstore...")
+            logger.info("💾 Saving memory vectorstore...")
             await asyncio.to_thread(enhanced_memory.memory_vectorstore.save_local, MEMORY_VECTORSTORE_PATH)
-            logger.info("âœ… Memory vectorstore saved")
+            logger.info("✅ Memory vectorstore saved")
         else:
-            logger.info("âš ï¸ No memory vectorstore to save (no conversations yet)")
+            logger.info("⚠️ No memory vectorstore to save (no conversations yet)")
         
     except Exception as e:
-        logger.error(f"âŒ Shutdown save error: {e}")
+        logger.error(f"❌ Shutdown save error: {e}")
     
     logger.info("="*80)
-    logger.info("ðŸ'‹ Shutdown complete")
+    logger.info("👋 Shutdown complete")
     logger.info("="*80)
 
 # ===========================
@@ -5265,6 +5265,6 @@ if __name__ == "__main__":
     import uvicorn
     port = int(os.environ.get("PORT", 8010))
     logger.info("="*80)
-    logger.info(f"ðŸš€ Starting FIXED & ENHANCED server on port {port}")
+    logger.info(f"🚀 Starting FIXED & ENHANCED server on port {port}")
     logger.info("="*80)
     uvicorn.run(app, host="0.0.0.0", port=port)
